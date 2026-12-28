@@ -513,5 +513,60 @@ function startBot(){
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
+<!-- MANOTHA AI DRAGGABLE FLOATING BUBBLE -->
+<style>
+#manothaFloat{position:fixed;right:16px;bottom:92px;z-index:99999;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#manothaFloat:active{cursor:grabbing}
+#manothaFloat.flip{flex-direction:row-reverse}
+#manothaBubble{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#c084fc,#7c3aed 55%,#2e1065);border:2px solid #a855f7;box-shadow:0 0 18px rgba(168,85,247,.85),0 8px 24px rgba(0,0,0,.55)}
+#manothaLabel{background:rgba(10,8,25,.88);color:#e9d5ff;border:1px solid rgba(168,85,247,.7);padding:6px 10px;border-radius:999px;font:700 11px Arial,sans-serif;letter-spacing:1.5px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+</style>
+<div id="manothaFloat" aria-label="Manotha AI">
+  <div id="manothaBubble">🕷️</div>
+  <div id="manothaLabel">MANOTHA · AI</div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById('manothaFloat');
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem('manothaPos')||'null')}catch(e){}
+  function clamp(){
+    var r=el.getBoundingClientRect();
+    var x=Math.min(Math.max(6,r.left),innerWidth-r.width-6);
+    var y=Math.min(Math.max(6,r.top),innerHeight-r.height-6);
+    el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';
+    el.classList.toggle('flip',x>innerWidth/2);
+    return{x:x,y:y};
+  }
+  if(saved){el.style.left=saved.x+'px';el.style.top=saved.y+'px';el.style.right='auto';el.style.bottom='auto';requestAnimationFrame(clamp);}
+  var sx,sy,ox,oy,drag=false,moved=false;
+  el.addEventListener('pointerdown',function(e){
+    drag=true;moved=false;sx=e.clientX;sy=e.clientY;
+    var r=el.getBoundingClientRect();ox=r.left;oy=r.top;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
+    if(moved){el.style.left=(ox+dx)+'px';el.style.top=(oy+dy)+'px';el.style.right='auto';el.style.bottom='auto';clamp();}
+  });
+  el.addEventListener('pointerup',function(){
+    drag=false;
+    var p=clamp();
+    try{localStorage.setItem('manothaPos',JSON.stringify(p))}catch(e){}
+    if(!moved){
+      var target=document.querySelector('[id*="manotha" i]:not(#manothaFloat):not(#manothaBubble):not(#manothaLabel),[class*="manotha" i]');
+      if(!target){
+        target=[].slice.call(document.querySelectorAll('button,a,[role="button"]')).filter(function(b){
+          return /manotha/i.test(b.textContent)&&!el.contains(b);
+        })[0];
+      }
+      if(target)target.click();
+    }
+  });
+  addEventListener('resize',clamp);
+})();
+</script>
 </body>
 </html>
