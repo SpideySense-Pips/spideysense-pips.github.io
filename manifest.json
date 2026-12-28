@@ -1,0 +1,31 @@
+{
+  "name": "SpideySense Pips AI",
+  "short_name": "SpideySense",
+  "description": "SpideySense Pips AI by KgefudiManotha. Powered by MANOTHA.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070714",
+  "theme_color": "#070714",
+  "icons": [
+    {
+      "src": "b90e3bea-8d22-4a1f-a3b3-1301e5b3823e.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "b90e3bea-8d22-4a1f-a3b3-1301e5b3823e.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "b90e3bea-8d22-4a1f-a3b3-1301e5b3823e.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}
