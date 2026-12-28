@@ -573,6 +573,11 @@ body.unlocked #manothaFloat{display:flex}
   });
   addEventListener('resize',clamp);
 })();
+ </script>
+ <script type="module">
+import PETER from "./peter-brain.js";
+window.PETER = PETER;
+console.log("PETER Brain Loaded", PETER.BOT_INFO.version);
 </script>
 </body>
 </html>
