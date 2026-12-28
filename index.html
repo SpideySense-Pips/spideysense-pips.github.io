@@ -579,5 +579,8 @@ import PETER from "./peter-brain.js";
 window.PETER = PETER;
 console.log("PETER Brain Loaded", PETER.BOT_INFO.version);
 </script>
+ <script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}
+</script>
 </body>
 </html>
