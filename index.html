@@ -235,7 +235,7 @@ Real scanner is blocked until secure bridge confirms link.</div>
 <button onclick="showPage('scanner',this)">Scanner</button>
 <button onclick="showPage('risk',this)">Risk</button>
 <button onclick="showPage('history',this)">History</button>
-<button onclick="showPage('owner',this)">Owner</button>
+<button id="navOwner" onclick="showPage('owner',this)">Owner</button>
 <button onclick="showPage('settings',this)">Settings</button>
 </nav>
 <script>
@@ -251,15 +251,26 @@ let used=+(localStorage.getItem("spideyUsed_"+today)||0);
 if(!localStorage.getItem("spideyDevice"))localStorage.setItem("spideyDevice","DEV-"+Math.random().toString(36).slice(2,10).toUpperCase());
 document.body.dataset.theme=localStorage.getItem("spideyTheme")||"";
 function enterApp(info){
+ document.body.classList.add("unlocked");
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("nav").classList.remove("hidden");
+ $("navOwner").style.display=ownerMode?"":"none";
  $("licenceInfo").innerText=info;updateCount();renderHistory();window.scrollTo(0,0);startStudy();
 }
+function ownerHash(p){
+ let s="spidey-owner:"+p,h1=5381,h2=52711;
+ for(let n=0;n<5000;n++)for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)+c)>>>0}
+ return h1.toString(16).padStart(8,"0")+h2.toString(16).padStart(8,"0");
+}
 function ownerTest(){
+ let p=prompt("Owner password:");
+ if(p===null)return;
+ if(ownerHash(p)!=="d81b310549732e57"){$("msg").innerText="Wrong owner password. Access denied.";alert("Wrong owner password.");return}
  ownerMode=true;$("homeStatus").innerText="OWNER TEST MODE";
  enterApp("Owner test mode. No licence needed for testing.");
  sayAI("Owner test mode is on. Account, Test Link, Risk confirm plan, then Scanner or ask me Give signal.");
 }
 function showPage(name,btn){
+ if(name==="owner"&&!ownerMode){alert("Owner only.");return}
  document.querySelectorAll("#app .page").forEach(p=>p.classList.add("hidden"));
  $("page-"+name).classList.remove("hidden");
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
@@ -277,7 +288,7 @@ function makeKey(){
  let s=[...a].map(x=>x.toString(36).toUpperCase().padStart(2,"0")).join("");
  return "SPIDEY-"+s.slice(0,4)+"-"+s.slice(4,8)+"-"+s.slice(8,12);
 }
-function toggleAI(){$("aiPanel").classList.toggle("hidden")}
+function toggleAI(){if(!document.body.classList.contains("unlocked"))return;$("aiPanel").classList.toggle("hidden")}
 function sayAI(t){$("aiChat").innerText+="\n\nMANOTHA: "+t;$("aiChat").scrollTop=99999}
 function askNotify(){
  if(!window.Notification){alert("Notifications not supported here.");return}
@@ -513,9 +524,12 @@ function startBot(){
 }
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
-<!-- MANOTHA AI DRAGGABLE FLOATING BUBBLE -->
+<!-- MANOTHA AI DRAGGABLE FLOATING BUBBLE - FIXED -->
 <style>
-#manothaFloat{position:fixed;right:16px;bottom:92px;z-index:99999;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#aiBtn{display:none!important}
+#aiPanel{position:fixed;left:12px;right:12px;bottom:165px;z-index:99998;max-height:62vh;overflow:auto}
+#manothaFloat{display:none;position:fixed;right:16px;bottom:92px;z-index:99999;align-items:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+body.unlocked #manothaFloat{display:flex}
 #manothaFloat:active{cursor:grabbing}
 #manothaFloat.flip{flex-direction:row-reverse}
 #manothaBubble{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#c084fc,#7c3aed 55%,#2e1065);border:2px solid #a855f7;box-shadow:0 0 18px rgba(168,85,247,.85),0 8px 24px rgba(0,0,0,.55)}
@@ -555,15 +569,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch
     drag=false;
     var p=clamp();
     try{localStorage.setItem('manothaPos',JSON.stringify(p))}catch(e){}
-    if(!moved){
-      var target=document.querySelector('[id*="manotha" i]:not(#manothaFloat):not(#manothaBubble):not(#manothaLabel),[class*="manotha" i]');
-      if(!target){
-        target=[].slice.call(document.querySelectorAll('button,a,[role="button"]')).filter(function(b){
-          return /manotha/i.test(b.textContent)&&!el.contains(b);
-        })[0];
-      }
-      if(target)target.click();
-    }
+    if(!moved){toggleAI();}
   });
   addEventListener('resize',clamp);
 })();
